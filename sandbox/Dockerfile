@@ -35,11 +35,14 @@ RUN dnf -y install dnf-plugins-core && \
 
 # Install Miniconda in /opt and set permissions
 USER root
-RUN mkdir -p /opt/miniconda3 && \
-    wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-${TARGET_ARCH}.sh -O /opt/miniconda3/miniconda.sh && \
-    bash /opt/miniconda3/miniconda.sh -b -u -p /opt/miniconda3 && \
-    rm /opt/miniconda3/miniconda.sh && \
-    chown -R agent:agent /opt/miniconda3 && \
+RUN set -eux; \
+    arch="$(uname -m)"; \
+    case "$arch" in x86_64|aarch64) ;; *) echo "Unsupported architecture: $arch" >&2; exit 1;; esac; \
+    mkdir -p /opt/miniconda3; \
+    curl -fsSL "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-${arch}.sh" -o /opt/miniconda3/miniconda.sh; \
+    bash /opt/miniconda3/miniconda.sh -b -u -p /opt/miniconda3; \
+    rm /opt/miniconda3/miniconda.sh; \
+    chown -R agent:agent /opt/miniconda3; \
     chmod -R u+w /opt/miniconda3
 
 
